@@ -295,7 +295,8 @@ if __name__ == "__main__":
         "lr": 1e-4,
         "weight_decay": 0.01,
         "warmup_steps": 100,
-        "vision_hidden_size": 2048,
+        # "vision_hidden_size": 2048,
+        "vision_hidden_size": 1024,
         "freeze_vision": True,
         "use_lora": True,
         "vision_layer": -1,   # Which layer index to use from the vision encoder outputs
@@ -325,7 +326,8 @@ if __name__ == "__main__":
     #     vision_hidden_size=config["vision_hidden_size"]
     # )
     vision_encoder = VisionEncoderWrapper(
-        vision_encoder_name="vggt",
+        # vision_encoder_name="vggt",
+        vision_encoder_name="clip",
     )
 
     # Freeze vision encoder
