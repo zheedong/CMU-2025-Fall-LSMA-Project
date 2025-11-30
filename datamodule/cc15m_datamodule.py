@@ -33,6 +33,7 @@ class CCWebDatasetDataModule(LightningDataModule):
         max_length: int = 32,
         batch_size: int = 4,
         num_workers: int = 4,
+        val_num_workers: int = 1,
         shuffle_buffer: int = 10_000,
         resampled: bool = False,
         num_training_step: int = 1000000,
@@ -59,6 +60,7 @@ class CCWebDatasetDataModule(LightningDataModule):
         self.max_length = max_length
         self.batch_size = batch_size
         self.num_workers = num_workers
+        self.val_num_workers = val_num_workers
         self.shuffle_buffer = shuffle_buffer
         self.resampled = resampled
         self.num_training_step = num_training_step
@@ -231,7 +233,7 @@ class CCWebDatasetDataModule(LightningDataModule):
         loader = wds.WebLoader(
             self.val_dataset,
             batch_size=self.batch_size,
-            num_workers=self.num_workers,
+            num_workers=self.val_num_workers,
         )
         return loader
 

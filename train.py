@@ -300,6 +300,7 @@ if __name__ == "__main__":
         "use_lora": True,
         "vision_layer": -1,   # Which layer index to use from the vision encoder outputs
         "num_workers": 8,
+        "val_num_workers": 1,
         "shuffle_buffer": 10000,
         "resampled": False,
         "max_length": 32,
@@ -312,10 +313,11 @@ if __name__ == "__main__":
         "lora_dropout": 0.05,
         "num_sanity_val_steps": 2,
         "val_check_interval": 1000,
+        "limit_val_batches": 16,
     }
     # Set number of training steps
     # Use CC3M only
-    num_training_step = 3310000 * config["training_epochs"] // (config["batch_size"] * config['devices'])
+    num_training_step = 2200000 * config["training_epochs"] // (config["batch_size"] * config['devices'])
     config["num_training_step"] = num_training_step
 
     # 1) Build vision encoder
@@ -357,12 +359,13 @@ if __name__ == "__main__":
     
     datamodule = CCWebDatasetDataModule(
         tokenizer=text_tokenizer,
-        train_shards="data/cc3m/{00004..00331}.tar",
-        val_shards="data/cc3m/{00000..00003}.tar",
+        train_shards="data/cc3m_filtered_v3/{00002..00331}_filtered.tar",
+        val_shards="data/cc3m_filtered_v3/{00000..00001}_filtered.tar",
         # image_transform=image_transform,
         max_length=config["max_length"],
         batch_size=config["batch_size"],
         num_workers=config["num_workers"],
+        val_num_workers=config["val_num_workers"],
         shuffle_buffer=config["shuffle_buffer"],
         resampled=config["resampled"],
         num_training_step=config["num_training_step"],
@@ -422,6 +425,7 @@ if __name__ == "__main__":
         log_every_n_steps=1,
         num_sanity_val_steps=config["num_sanity_val_steps"],
         val_check_interval=config["val_check_interval"],
+        limit_val_batches=config.get("limit_val_batches"),
     )
 
     # 8) Train with DataModule
