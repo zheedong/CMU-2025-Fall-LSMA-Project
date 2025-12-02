@@ -295,11 +295,11 @@ if __name__ == "__main__":
         "lr": 1e-4,
         "weight_decay": 0.01,
         "warmup_steps": 100,
-        # "vision_hidden_size": 2048,
-        "vision_hidden_size": 1024,
+        "vision_encoder_name": "vggt",
+        "vision_hidden_size": 2048,
         "freeze_vision": True,
         "use_lora": True,
-        "vision_layer": -1,   # Which layer index to use from the vision encoder outputs
+        "vision_layer": 0,   # Which layer index to use from the vision encoder outputs
         "num_workers": 8,
         "val_num_workers": 1,
         "shuffle_buffer": 10000,
@@ -316,6 +316,7 @@ if __name__ == "__main__":
         "val_check_interval": 1000,
         "limit_val_batches": 16,
     }
+
     # Set number of training steps
     # Use CC3M only
     num_training_step = 2200000 * config["training_epochs"] // (config["batch_size"] * config['devices'])
@@ -325,9 +326,16 @@ if __name__ == "__main__":
     # vision_encoder = DummyVisionEncoder(
     #     vision_hidden_size=config["vision_hidden_size"]
     # )
+
+    if config['vision_encoder_name'] == "vggt":
+        assert config['vision_hidden_size'] == 2048, "VGG-T hidden size must be 2048"
+    elif config['vision_encoder_name'] == "clip":
+        assert config['vision_hidden_size'] == 1024, "CLIP hidden size must be 1024"
+    else:
+        raise ValueError(f"Unknown vision encoder: {config['vision_encoder_name']}")
+
     vision_encoder = VisionEncoderWrapper(
-        # vision_encoder_name="vggt",
-        vision_encoder_name="clip",
+        vision_encoder_name=config["vision_encoder_name"],
     )
 
     # Freeze vision encoder
